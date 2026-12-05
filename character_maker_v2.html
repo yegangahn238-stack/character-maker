@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Character Maker | 캐릭터 디자인 생성기</title>
+<style>
+:root{--ink:#34313d;--muted:#817b8c;--purple:#8874a8;--dark:#6f5b91;--lav:#eee8f5;--line:#e9e3ed;--shadow:0 16px 45px rgba(62,48,77,.09)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;background:radial-gradient(circle at 8% 8%,#f5eaf0 0,transparent 26rem),radial-gradient(circle at 94% 15%,#eae5f3 0,transparent 28rem),#f8f6f8}
+.page{width:min(1080px,calc(100% - 32px));margin:auto;padding:38px 0 48px}header{text-align:center;margin-bottom:28px}.eyebrow{color:var(--purple);font-size:11px;letter-spacing:.22em;font-weight:800}h1{margin:10px 0 8px;font-family:Georgia,serif;font-size:clamp(32px,7vw,50px)}.subtitle{margin:0;color:var(--muted);font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:20px;align-items:start}.panel{background:rgba(255,253,251,.95);border:1px solid var(--line);border-radius:23px;box-shadow:var(--shadow);padding:24px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}h2{font-size:18px;margin:0}.small{font-size:12px;color:var(--muted)}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:11px}.choice{border:1px solid var(--line);border-radius:15px;background:#fff;padding:16px 12px;text-align:left;color:var(--ink);transition:.18s}.choice strong{display:block;font-size:14px;margin-bottom:5px}.choice span{font-size:11px;color:var(--muted)}.choice:hover,.choice.active{border-color:var(--purple);background:#f5f0fa}.choice.active{box-shadow:inset 0 0 0 1px var(--purple)}
+.actions{display:flex;gap:10px;margin-top:16px}.primary,.secondary{border:0;border-radius:13px;padding:13px 15px;font-weight:750}.primary{background:var(--purple);color:white;flex:1}.primary:hover{background:var(--dark)}.secondary{background:#f1edf3;color:#62586d}.hint{font-size:11px;color:var(--muted);line-height:1.6;margin:14px 2px 0}
+.result-panel{position:sticky;top:16px}.result-card{border-radius:18px;padding:20px;background:linear-gradient(145deg,#f3edf7,#f8edf0 65%,#edf2ee)}.result-top{display:flex;justify-content:space-between;margin-bottom:14px;color:var(--muted);font-size:11px;letter-spacing:.12em;font-weight:800}.avatar{width:130px;height:130px;border-radius:50%;margin:10px auto 16px;display:grid;place-items:center;background:#ffffffbd;box-shadow:0 8px 25px #5b466e14;font-size:62px}.character-name{text-align:center;font-family:Georgia,serif;font-size:21px;margin:0 0 6px}.character-desc{text-align:center;color:var(--muted);font-size:12px;margin:0 0 16px}.summary{display:grid;gap:7px}.summary-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #78698733;padding:7px 0;font-size:12px}.summary-row:last-child{border:0}.summary-row span:first-child{color:var(--muted)}.summary-row strong{text-align:right}.footer{text-align:center;color:#a19aa7;font-size:11px;margin-top:24px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,15px);opacity:0;background:#383342;color:white;padding:11px 17px;border-radius:30px;font-size:13px;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:740px){.page{padding-top:28px}.layout{grid-template-columns:1fr}.result-panel{position:static}}@media(max-width:430px){.panel{padding:18px}.menu{grid-template-columns:1fr 1fr}.choice{padding:13px 10px}.actions{flex-direction:column}.secondary{width:100%}}
+</style>
+</head>
+<body>
+<main class="page">
+<header><div class="eyebrow">A LITTLE WORLD OF CHARACTERS</div><h1>Character Maker</h1><p class="subtitle">원하는 메뉴를 선택해 나만의 캐릭터 요소를 만들어 보세요.</p></header>
+<div class="layout">
+<section class="panel">
+ <div class="panel-head"><h2>생성 메뉴</h2><span class="small">원하는 항목을 선택하세요.</span></div>
+ <div class="menu" id="menu">
+  <button class="choice active" data-key="all"><strong>✦ 전체 생성</strong><span>6가지 요소를 한 번에 생성</span></button>
+  <button class="choice" data-key="gender"><strong>성별</strong><span>성별 요소만 생성</span></button>
+  <button class="choice" data-key="hair"><strong>머리색</strong><span>머리색 요소만 생성</span></button>
+  <button class="choice" data-key="eyes"><strong>눈 색</strong><span>눈 색 요소만 생성</span></button>
+  <button class="choice" data-key="personality"><strong>성격</strong><span>성격 요소만 생성</span></button>
+  <button class="choice" data-key="clothes"><strong>의상</strong><span>의상 요소만 생성</span></button>
+  <button class="choice" data-key="feature"><strong>특징</strong><span>특징 요소만 생성</span></button>
+ </div>
+ <div class="actions"><button class="primary" id="generateButton">선택한 메뉴 생성하기</button><button class="secondary" id="copyButton">결과 복사</button></div>
+ <p class="hint">메뉴를 선택한 뒤 생성 버튼을 눌러 보세요. '전체 생성'을 선택하면 모든 요소가 새롭게 바뀌고, 개별 메뉴를 선택하면 해당 요소만 바뀝니다.</p>
+</section>
+<aside class="panel result-panel">
+ <div class="panel-head"><h2>생성 결과</h2><span class="small">YOUR CHARACTER</span></div>
+ <div class="result-card"><div class="result-top"><span>CHARACTER PROFILE</span><span>✧</span></div><div class="avatar" id="avatar">✿</div><p class="character-name" id="characterName">이름 추천: 루미</p><p class="character-desc" id="characterDesc">캐릭터를 생성해 보세요!</p><div class="summary" id="summary"></div></div>
+ <p class="hint">마음에 드는 요소는 그대로 두고, 다른 메뉴를 선택해 새로운 요소를 조합할 수 있어요.</p>
+</aside>
+</div><div class="footer">CHARACTER MAKER · RANDOMIZE YOUR IMAGINATION</div>
+</main><div class="toast" id="toast">결과를 복사했어요!</div>
+<script>
+const options={
+ gender:{label:"성별",items:["남성","여성"]},
+ hair:{label:"머리색",items:["검정색","갈색","금색","분홍색","은색","파란색","빨간색","흰색","보라색","민트색","초록색"]},
+ eyes:{label:"눈 색",items:["파란색","초록색","보라색","갈색","빨간색","검정색","흰색","노란색"]},
+ personality:{label:"성격",items:["활발한","차분한","소심한","장난스러운","냉정한","다정한","츤데레","친절한"]},
+ clothes:{label:"의상",items:["교복","캐주얼","정장","판타지 의상","고딕 의상"]},
+ feature:{label:"특징",items:["안경","모자","귀걸이","리본","목걸이","점","반지","머리핀"]}
+};
+const names=["루미","시온","하루","로아","유안","세라","이든","모아","라온","리아"];
+const icons=["✿","✧","☾","❀","♡","☆","♢","☁"];
+const state={};let selected="all";
+function pick(list){return list[Math.floor(Math.random()*list.length)];}
+function generate(){
+ if(selected==="all") Object.keys(options).forEach(key=>state[key]=pick(options[key].items));
+ else state[selected]=pick(options[selected].items);
+ render();
+}
+function render(){
+ document.getElementById("avatar").textContent=pick(icons);
+ document.getElementById("characterName").textContent="이름 추천: "+pick(names);
+ const filled=Object.keys(options).filter(key=>state[key]);
+ document.getElementById("characterDesc").textContent=filled.length===6?`${state.personality} 분위기의 ${state.clothes} 캐릭터`:"선택한 요소를 생성했어요!";
+ document.getElementById("summary").innerHTML=Object.entries(options).map(([key,data])=>`<div class="summary-row"><span>${data.label}</span><strong>${state[key]||"아직 미생성"}</strong></div>`).join("");
+}
+document.querySelectorAll(".choice").forEach(button=>button.addEventListener("click",()=>{
+ selected=button.dataset.key;
+ document.querySelectorAll(".choice").forEach(item=>item.classList.toggle("active",item===button));
+}));
+document.getElementById("generateButton").addEventListener("click",generate);
+document.getElementById("copyButton").addEventListener("click",async()=>{
+ const text="나의 캐릭터\n"+Object.entries(options).map(([key,data])=>`${data.label}: ${state[key]||"아직 미생성"}`).join("\n");
+ try{await navigator.clipboard.writeText(text);const toast=document.getElementById("toast");toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),1700);}
+ catch{alert("복사를 지원하지 않는 환경이에요. 아래 내용을 직접 복사해 주세요.\n\n"+text);}
+});
+render();
+</script>
+</body>
+</html>
